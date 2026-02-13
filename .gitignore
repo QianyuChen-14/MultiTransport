@@ -1,0 +1,10 @@
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+outputs/
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+.DS_Store

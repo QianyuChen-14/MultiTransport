@@ -1,0 +1,13 @@
+rule_id,node_id,from_mode,to_mode,min_dwell_h,max_dwell_h,handling_cost_cny,handling_co2_kg,requires_customs_flag,customs_time_mean_h,customs_time_std_h,notes,assumption_tag
+TR_SHYS_SEA_TO_ROAD,SH_YS_PORT,SEA,ROAD,6,24,1200,35,true,10,4,"Port discharge + bonded dray (demo)",AI_GENERATED_DEMO
+TR_SHYS_SEA_TO_ROADHUB,SH_YS_PORT,SEA,ROAD,8,30,1300,40,true,12,5,"Sea→truck to SH_ROAD_HUB (demo)",AI_GENERATED_DEMO
+TR_SHYS_SEA_TO_AIR,SH_YS_PORT,SEA,AIR,10,36,1800,55,true,14,6,"Sea→air emergency re-route (demo)",AI_GENERATED_DEMO
+TR_SHCUS_ROAD_TO_ROAD,SH_CUSTOMS_GATE,ROAD,ROAD,2,10,300,8,true,8,3,"Customs gate queueing (demo)",AI_GENERATED_DEMO
+TR_SHCUS_ROAD_TO_RAIL,SH_CUSTOMS_GATE,ROAD,RAIL,4,16,600,15,true,9,4,"Customs→rail booking & handover (demo)",AI_GENERATED_DEMO
+TR_SHRAIL_ROAD_TO_RAIL,SH_RAIL_HUB,ROAD,RAIL,3,12,450,12,false,0,0,"Truck→train loading (demo)",AI_GENERATED_DEMO
+TR_SHRAIL_AIR_TO_RAIL,SH_RAIL_HUB,AIR,RAIL,4,18,700,18,true,6,3,"Airport transfer then rail (demo)",AI_GENERATED_DEMO
+TR_XA_RAIL_TO_RAIL,XIAN_RAIL_HUB,RAIL,RAIL,3,14,380,10,false,0,0,"Rail interchange (demo)",AI_GENERATED_DEMO
+TR_CDRAIL_RAIL_TO_ROAD,CD_RAIL_HUB,RAIL,ROAD,3,12,420,12,false,0,0,"Train→truck unloading (demo)",AI_GENERATED_DEMO
+TR_CDRAIL_RAIL_TO_CUSTOMS,CD_RAIL_HUB,RAIL,ROAD,4,18,500,14,true,9,4,"Inland customs gate transfer (demo)",AI_GENERATED_DEMO
+TR_CDCUS_ROAD_TO_ROAD,CD_CUSTOMS_GATE,ROAD,ROAD,2,12,320,8,true,10,5,"Bonded entry procedures (demo)",AI_GENERATED_DEMO
+TR_CDTFU_AIR_TO_ROAD,CD_TFU_AIRPORT,AIR,ROAD,2,10,420,14,true,6,3,"Air cargo release then trucking (demo)",AI_GENERATED_DEMO

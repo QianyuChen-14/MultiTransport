@@ -1,0 +1,51 @@
+{
+  "config_id": "KPI_DEMO_V1",
+  "objective_weights": {
+    "cost": 0.45,
+    "transit_time": 0.35,
+    "co2": 0.15,
+    "reliability": 0.05
+  },
+  "hard_constraints": {
+    "max_legs": 6,
+    "require_on_time_delivery": true,
+    "time_window_timezone": "Asia/Shanghai",
+    "currency": "CNY",
+    "units": {
+      "distance": "km",
+      "weight": "kg",
+      "duration": "h",
+      "co2": "kgCO2e"
+    }
+  },
+  "mode_policy": {
+    "SEA": { "enabled": true, "default_allowed": true },
+    "RAIL": { "enabled": true, "default_allowed": true },
+    "ROAD": { "enabled": true, "default_allowed": true },
+    "AIR": {
+      "enabled": true,
+      "default_allowed": false,
+      "allow_if": {
+        "priority_level_gte": 3,
+        "or_air_allowed_override": true
+      },
+      "note": "AIR is emergency backup; may be banned by events; lithium battery may increase compliance friction (demo)."
+    }
+  },
+  "scoring": {
+    "normalization": {
+      "cost_ref_cny": 180000,
+      "time_ref_h": 160,
+      "co2_ref_kg": 10000
+    },
+    "late_penalty": {
+      "enabled": true,
+      "penalty_per_hour_cny": 5000
+    },
+    "disruption_risk_penalty": {
+      "enabled": true,
+      "per_severity_point": 0.02
+    }
+  },
+  "assumption_tag": "AI_GENERATED_DEMO"
+}

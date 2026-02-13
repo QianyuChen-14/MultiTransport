@@ -1,0 +1,23 @@
+# 多式联运路径规划系统依赖
+
+# 核心依赖
+pandas>=1.5.0
+networkx>=3.0
+numpy>=1.21.0
+
+# API 服务器
+fastapi>=0.100.0
+uvicorn>=0.23.0
+pydantic>=2.0.0
+
+# 可选：Pro 版本
+pulp>=2.7.0          # MILP 求解器
+scipy>=1.10.0        # 科学计算
+
+# 测试
+pytest>=7.0.0
+
+# 开发工具（可选）
+# black>=23.0.0
+# isort>=5.12.0
+# mypy>=1.0.0

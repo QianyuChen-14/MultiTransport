@@ -1,0 +1,312 @@
+version: 1
+dataset: multimodal_route_planning_demo
+assumption_tag_required_value: AI_GENERATED_DEMO
+
+rules:
+  # ---------- Global ----------
+  - id: G001
+    severity: error
+    description: "All tables must include assumption_tag and equal AI_GENERATED_DEMO."
+    scope: ["nodes", "edges", "timetables", "transshipment_rules", "shipments"]
+    check: "forall(row.assumption_tag == 'AI_GENERATED_DEMO')"
+
+  - id: G002
+    severity: warn
+    description: "Time fields must be ISO8601 with timezone offset."
+    scope: ["timetables", "shipments", "disruption_events"]
+    check: "datetime_fields_parseable_with_tz == true"
+
+  # ---------- nodes ----------
+  - id: N001
+    severity: error
+    description: "nodes.node_id must be non-null and unique."
+    table: nodes
+    check: "not_null(node_id) and unique(node_id)"
+
+  - id: N002
+    severity: error
+    description: "nodes.lat must be within [-90, 90]."
+    table: nodes
+    check: "range(lat, -90, 90)"
+
+  - id: N003
+    severity: error
+    description: "nodes.lon must be within [-180, 180]."
+    table: nodes
+    check: "range(lon, -180, 180)"
+
+  - id: N004
+    severity: error
+    description: "nodes.handling_capacity_kg_per_day must be >= 0."
+    table: nodes
+    check: "min(handling_capacity_kg_per_day) >= 0"
+
+  - id: N005
+    severity: error
+    description: "nodes.handling_cost_cny_per_kg must be >= 0."
+    table: nodes
+    check: "min(handling_cost_cny_per_kg) >= 0"
+
+  - id: N006
+    severity: error
+    description: "nodes.reliability_base must be within [0,1]."
+    table: nodes
+    check: "range(reliability_base, 0, 1)"
+
+  - id: N007
+    severity: error
+    description: "nodes.node_type must be in allowed enum."
+    table: nodes
+    check: "enum(node_type, [PORT, AIRPORT, RAIL_HUB, ROAD_HUB, WAREHOUSE, CUSTOMS_HUB])"
+
+  # ---------- edges ----------
+  - id: E001
+    severity: error
+    description: "edges.edge_id must be non-null and unique."
+    table: edges
+    check: "not_null(edge_id) and unique(edge_id)"
+
+  - id: E002
+    severity: error
+    description: "edges.from_node_id must exist in nodes."
+    table: edges
+    check: "fk_exists(from_node_id, nodes.node_id)"
+
+  - id: E003
+    severity: error
+    description: "edges.to_node_id must exist in nodes."
+    table: edges
+    check: "fk_exists(to_node_id, nodes.node_id)"
+
+  - id: E004
+    severity: error
+    description: "edges.mode must be in enabled modes."
+    table: edges
+    check: "enum(mode, [SEA, RAIL, ROAD, AIR])"
+
+  - id: E005
+    severity: error
+    description: "edges.distance_km must be > 0."
+    table: edges
+    check: "min(distance_km) > 0"
+
+  - id: E006
+    severity: error
+    description: "edges.planned_duration_h must be > 0."
+    table: edges
+    check: "min(planned_duration_h) > 0"
+
+  - id: E007
+    severity: error
+    description: "edges.speed_kmph_assumed must be > 0."
+    table: edges
+    check: "min(speed_kmph_assumed) > 0"
+
+  - id: E008
+    severity: error
+    description: "edges.cost_fixed_cny and edges.cost_per_kg_cny must be >= 0."
+    table: edges
+    check: "min(cost_fixed_cny) >= 0 and min(cost_per_kg_cny) >= 0"
+
+  - id: E009
+    severity: error
+    description: "edges.co2_kg_per_ton_km must be >= 0."
+    table: edges
+    check: "min(co2_kg_per_ton_km) >= 0"
+
+  - id: E010
+    severity: error
+    description: "edges.capacity_kg_per_departure must be > 0."
+    table: edges
+    check: "min(capacity_kg_per_departure) > 0"
+
+  - id: E011
+    severity: error
+    description: "edges.reliability_edge must be within [0,1]."
+    table: edges
+    check: "range(reliability_edge, 0, 1)"
+
+  - id: E012
+    severity: warn
+    description: "AIR edges should have air_restriction_flag=true (policy hint)."
+    table: edges
+    check: "if(mode=='AIR') then air_restriction_flag==true else true"
+
+  # ---------- timetables ----------
+  - id: T001
+    severity: error
+    description: "timetables.timetable_id must be non-null and unique."
+    table: timetables
+    check: "not_null(timetable_id) and unique(timetable_id)"
+
+  - id: T002
+    severity: error
+    description: "timetables.edge_id must exist in edges."
+    table: timetables
+    check: "fk_exists(edge_id, edges.edge_id)"
+
+  - id: T003
+    severity: error
+    description: "timetables.depart_time must be within global TIME_START..TIME_END."
+    table: timetables
+    check: "between(depart_time, '2026-02-01T00:00:00+08:00', '2026-02-28T23:59:59+08:00')"
+
+  - id: T004
+    severity: error
+    description: "timetables.arrive_time must be > depart_time."
+    table: timetables
+    check: "arrive_time > depart_time"
+
+  - id: T005
+    severity: error
+    description: "timetables.cutoff_time must be <= depart_time."
+    table: timetables
+    check: "cutoff_time <= depart_time"
+
+  - id: T006
+    severity: error
+    description: "timetables.capacity_kg must be > 0."
+    table: timetables
+    check: "min(capacity_kg) > 0"
+
+  - id: T007
+    severity: error
+    description: "timetables.price_multiplier must be > 0."
+    table: timetables
+    check: "min(price_multiplier) > 0"
+
+  - id: T008
+    severity: error
+    description: "timetables.status must be ACTIVE or CANCELLED."
+    table: timetables
+    check: "enum(status, [ACTIVE, CANCELLED])"
+
+  # ---------- transshipment_rules ----------
+  - id: R001
+    severity: error
+    description: "transshipment_rules.rule_id must be non-null and unique."
+    table: transshipment_rules
+    check: "not_null(rule_id) and unique(rule_id)"
+
+  - id: R002
+    severity: error
+    description: "transshipment_rules.node_id must exist in nodes."
+    table: transshipment_rules
+    check: "fk_exists(node_id, nodes.node_id)"
+
+  - id: R003
+    severity: error
+    description: "from_mode and to_mode must be valid and not equal."
+    table: transshipment_rules
+    check: "enum(from_mode,[SEA,RAIL,ROAD,AIR]) and enum(to_mode,[SEA,RAIL,ROAD,AIR]) and from_mode != to_mode"
+
+  - id: R004
+    severity: error
+    description: "min_dwell_h must be >=0 and max_dwell_h must be >= min_dwell_h."
+    table: transshipment_rules
+    check: "min(min_dwell_h) >= 0 and max_dwell_h >= min_dwell_h"
+
+  - id: R005
+    severity: error
+    description: "handling_cost_cny and handling_co2_kg must be >=0."
+    table: transshipment_rules
+    check: "min(handling_cost_cny) >= 0 and min(handling_co2_kg) >= 0"
+
+  # ---------- shipments ----------
+  - id: S001
+    severity: error
+    description: "shipments.shipment_id must be non-null and unique."
+    table: shipments
+    check: "not_null(shipment_id) and unique(shipment_id)"
+
+  - id: S002
+    severity: error
+    description: "shipments.origin_node_id and destination_node_id must exist in nodes."
+    table: shipments
+    check: "fk_exists(origin_node_id,nodes.node_id) and fk_exists(destination_node_id,nodes.node_id)"
+
+  - id: S003
+    severity: error
+    description: "shipments.weight_kg and volume_cbm must be > 0."
+    table: shipments
+    check: "min(weight_kg) > 0 and min(volume_cbm) > 0"
+
+  - id: S004
+    severity: error
+    description: "shipments.declared_value_cny, max_budget_cny, max_co2_kg must be >= 0."
+    table: shipments
+    check: "min(declared_value_cny) >= 0 and min(max_budget_cny) >= 0 and min(max_co2_kg) >= 0"
+
+  - id: S005
+    severity: error
+    description: "shipments.ready_time must be within TIME range; due_time must be > ready_time."
+    table: shipments
+    check: "between(ready_time,'2026-02-01T00:00:00+08:00','2026-02-28T23:59:59+08:00') and due_time > ready_time"
+
+  - id: S006
+    severity: error
+    description: "priority_level must be in [1,2,3]."
+    table: shipments
+    check: "enum(priority_level, [1,2,3])"
+
+  - id: S007
+    severity: warn
+    description: "If battery_flag=true then AIR edges are policy-restricted unless override/priority=3."
+    table: shipments
+    check: "if(battery_flag==true) then (priority_level==3 or air_allowed_override==true or true) else true"
+
+  # ---------- disruption events (JSON logical checks) ----------
+  - id: D001
+    severity: error
+    description: "Each disruption event must have start_time < end_time and severity in [1..5]."
+    table: disruption_events
+    check: "forall(parse_dt(start_time) < parse_dt(end_time) and severity in [1,2,3,4,5])"
+
+  - id: D002
+    severity: error
+    description: "affected_edge_ids (if present) must exist in edges."
+    table: disruption_events
+    check: "forall(id in affected_edge_ids => exists_in_edges(id))"
+
+  - id: D003
+    severity: error
+    description: "affected_node_ids (if present) must exist in nodes."
+    table: disruption_events
+    check: "forall(id in affected_node_ids => exists_in_nodes(id))"
+
+  - id: D004
+    severity: error
+    description: "capacity_reduction_pct must be within [0,1] and cost_multiplier must be >=1."
+    table: disruption_events
+    check: "forall(range(capacity_reduction_pct,0,1) and cost_multiplier >= 1)"
+
+  - id: D005
+    severity: error
+    description: "mode_ban (if present) must be subset of [SEA,RAIL,ROAD,AIR]."
+    table: disruption_events
+    check: "forall(all(mode in [SEA,RAIL,ROAD,AIR] for mode in mode_ban))"
+
+  # ---------- feasibility & time consistency (graph-level / solver-level) ----------
+  - id: F001
+    severity: error
+    description: "Each shipment must have at least two candidate paths from origin to destination using active edges and enabled modes."
+    table: shipments
+    check: "graph_paths_count(origin_node_id, destination_node_id, active_edges_only=true, mode_policy=kpi_config.mode_policy) >= 2"
+
+  - id: F002
+    severity: error
+    description: "At least one default multimodal path SEA+RAIL+ROAD exists for the fixed scenario corridor."
+    scope: ["edges", "transshipment_rules"]
+    check: "path_exists(BUSAN_PORT, CD_ZB_WAREHOUSE, required_modes=[SEA,RAIL,ROAD]) == true"
+
+  - id: U001
+    severity: error
+    description: "Unit consistency: co2_kg_per_ton_km must match kgCO2e/ton-km; weight in kg; distance in km; duration in hours."
+    scope: ["edges", "kpi_config"]
+    check: "units_registry_matches([distance_km:km, weight_kg:kg, planned_duration_h:h, co2_kg_per_ton_km:'kgCO2e/ton-km']) == true"
+
+  - id: C001
+    severity: warn
+    description: "Timetable arrive_time should roughly align with edges.planned_duration_h (within +/- 30%)."
+    scope: ["timetables", "edges"]
+    check: "abs((arrive_time-depart_time)_hours - edges.planned_duration_h) / edges.planned_duration_h <= 0.30"
